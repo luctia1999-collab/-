@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>八字运势 · 财运桃花</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap');
+  body { font-family: 'Noto Serif SC', serif, -apple-system, BlinkMacSystemFont, sans-serif; }
+  .pillar-card { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 1px solid #334155; }
+  .pillar-tiangan { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+  .pillar-dizhi { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+  .fortune-bar { height: 8px; border-radius: 4px; transition: width 0.8s ease; }
+  .glow-gold { text-shadow: 0 0 12px rgba(251,191,36,0.5); }
+  .glow-rose { text-shadow: 0 0 12px rgba(251,113,133,0.5); }
+  .heat-cell { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; cursor: pointer; transition: all 0.2s; }
+  .heat-cell:hover { transform: scale(1.15); z-index: 10; }
+  .heat-cell.active { outline: 2px solid #fbbf24; outline-offset: 1px; }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; padding-right: 24px; }
+  .fade-in { animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body class="bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 text-gray-100 min-h-screen">
+<div id="app" class="max-w-md mx-auto px-4 py-6 pb-20">
+
+  <!-- Header -->
+  <div class="text-center mb-6">
+    <h1 class="text-2xl font-bold tracking-wide">🔮 八字运势</h1>
+    <p class="text-slate-400 text-sm mt-1">财运 · 桃花 · 每日预测</p>
+  </div>
+
+  <!-- Input Panel -->
+  <div class="bg-slate-800/80 rounded-xl p-4 mb-4 border border-slate-700">
+    <h2 class="text-sm font-semibold text-slate-300 mb-3">📅 出生信息</h2>
+    
+    <div class="grid grid-cols-3 gap-2 mb-3">
+      <div>
+        <label class="text-xs text-slate-400">年</label>
+        <input type="number" id="birthYear" min="1960" max="2030" placeholder="1990" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm text-center focus:border-amber-500 focus:outline-none">
+      </div>
+      <div>
+        <label class="text-xs text-slate-400">月</label>
+        <input type="number" id="birthMonth" min="1" max="12" placeholder="6" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm text-center focus:border-amber-500 focus:outline-none">
+      </div>
+      <div>
+        <label class="text-xs text-slate-400">日</label>
+        <input type="number" id="birthDay" min="1" max="31" placeholder="15" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm text-center focus:border-amber-500 focus:outline-none">
+      </div>
+    </div>
+    
+    <div class="flex gap-2 mb-3">
+      <div class="flex-1">
+        <label class="text-xs text-slate-400">出生时间</label>
+        <div class="flex gap-1">
+          <input type="number" id="birthHour" min="0" max="23" placeholder="时" class="w-1/2 bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm text-center focus:border-amber-500 focus:outline-none">
+          <input type="number" id="birthMinute" min="0" max="59" placeholder="分" class="w-1/2 bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-sm text-center focus:border-amber-500 focus:outline-none">
+        </div>
+      </div>
+      <div class="flex items-end pb-1">
+        <label class="flex items-center gap-1 text-xs text-slate-400 cursor-pointer">
+          <input type="checkbox" id="unknownTime" class="rounded"> 不知时辰
+        </label>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="text-xs text-slate-400">出生地区（用于真太阳时修正）</label>
+      <select id="birthRegion" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none">
+        <option value="116.4">北京</option>
+        <option value="117.2">天津</option>
+        <option value="114.5">河北</option>
+        <option value="112.5">山西</option>
+        <option value="111.7">内蒙古</option>
+        <option value="123.4">辽宁</option>
+        <option value="126.6">吉林</option>
+        <option value="126.6">黑龙江</option>
+        <option value="121.5" selected>上海</option>
+        <option value="118.8">江苏</option>
+        <option value="120.2">浙江</option>
+        <option value="117.3">安徽</option>
+        <option value="119.3">福建</option>
+        <option value="115.9">江西</option>
+        <option value="117.0">山东</option>
+        <option value="113.7">河南</option>
+        <option value="114.3">湖北</option>
+        <option value="113.0">湖南</option>
+        <option value="113.3">广东</option>
+        <option value="108.3">广西</option>
+        <option value="110.3">海南</option>
+        <option value="106.5">重庆</option>
+        <option value="104.1">四川</option>
+        <option value="106.7">贵州</option>
+        <option value="102.7">云南</option>
+        <option value="91.1">西藏</option>
+        <option value="108.9">陕西</option>
+        <option value="103.8">甘肃</option>
+        <option value="101.8">青海</option>
+        <option value="106.3">宁夏</option>
+        <option value="87.6">新疆</option>
+        <option value="114.2">香港</option>
+        <option value="113.5">澳门</option>
+        <option value="121.5">台湾</option>
+      </select>
+    </div>
+
+    <button id="calcBtn" class="w-full bg-gradient-to-r from-amber-600 to-amber-500 text-white font-bold py-2.5 rounded-lg hover:from-amber-500 hover:to-amber-400 transition-all active:scale-95">
+      排盘测算
+    </button>
+  </div>
+
+  <!-- Result Area -->
+  <div id="resultArea" class="hidden">
+    
+    <!-- Bazi Chart -->
+    <div class="bg-slate-800/80 rounded-xl p-4 mb-4 border border-slate-700 fade-in">
+      <h2 class="text-sm font-semibold text-slate-300 mb-3">📋 八字排盘</h2>
+      <div id="baziChart" class="grid grid-cols-4 gap-2"></div>
+      <div id="nightZiNotice" class="hidden mt-2 text-xs text-amber-400 text-center">⚠️ 夜子时，日柱已调整为次日</div>
+      <div id="solarTimeNotice" class="hidden mt-1 text-xs text-slate-400 text-center"></div>
+      <div id="shishenTable" class="mt-3"></div>
+    </div>
+
+    <!-- Date Selector -->
+    <div class="bg-slate-800/80 rounded-xl p-4 mb-4 border border-slate-700">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-slate-300">📅 查看日期</h2>
+        <input type="date" id="queryDate" class="bg-slate-700 border border-slate-600 rounded-lg px-2 py-1 text-sm focus:border-amber-500 focus:outline-none">
+      </div>
+    </div>
+
+    <!-- Finance Fortune -->
+    <div id="financePanel" class="bg-slate-800/80 rounded-xl p-4 mb-4 border border-slate-700 fade-in">
+      <h2 class="text-sm font-semibold text-slate-300 mb-2">💰 今日财运</h2>
+      <div id="financeScore" class="text-3xl font-bold glow-gold mb-1"></div>
+      <div id="financeStars" class="mb-2"></div>
+      <div class="w-full bg-slate-700 rounded-full h-2 mb-2">
+        <div id="financeBar" class="fortune-bar bg-gradient-to-r from-amber-600 to-yellow-400"></div>
+      </div>
+      <div id="financeText" class="text-sm text-slate-300 leading-relaxed"></div>
+      <div id="financeDetail" class="mt-2 text-xs text-slate-400"></div>
+    </div>
+
+    <!-- Romance Fortune -->
+    <div id="romancePanel" class="bg-slate-800/80 rounded-xl p-4 mb-4 border border-slate-700 fade-in">
+      <h2 class="text-sm font-semibold text-slate-300 mb-2">🌸 今日桃花运</h2>
+      <div id="romanceScore" class="text-3xl font-bold glow-rose mb-1"></div>
+      <div id="romanceStars" class="mb-2"></div>
+      <div class="w-full bg-slate-700 rounded-full h-2 mb-2">
+        <div id="romanceBar" class="fortune-bar bg-gradient-to-r from-pink-600 to-rose-400"></div>
+      </div>
+      <div id="romanceText" class="text-sm text-slate-300 leading-relaxed"></div>
+      <div id="romanceDetail" class="mt-2 text-xs text-slate-400"></div>
+    </div>
+
+    <!-- 30-day Heatmap -->
+    <div class="bg-slate-800/80 rounded-xl p-4 mb-4 border border-slate-700 fade-in">
+      <h2 class="text-sm font-semibold text-slate-300 mb-3">📅 30天运势预览</h2>
+      <div class="flex gap-3 mb-2 text-xs text-slate-400">
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-red-500 inline-block"></span>大吉</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-red-300 inline-block"></span>吉</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-500 inline-block"></span>平</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-green-300 inline-block"></span>凶</span>
+      </div>
+      <div id="heatmap" class="grid grid-cols-7 gap-1.5"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// 1. 常量与数据
+// ============================================================
+
+var TIANGAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+var DIZHI   = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+
+// 天干五行: 甲乙→木(0) 丙丁→火(1) 戊己→土(2) 庚辛→金(3) 壬癸→水(4)
+var TG_WUXING = [0,0,1,1,2,2,3,3,4,4];
+var WUXING_NAME = ['木','火','土','金','水'];
+var WUXING_COLOR = ['text-green-400','text-red-400','text-yellow-400','text-slate-300','text-blue-400'];
+
+// 地支五行: 子水(4) 丑土(2) 寅木(0) 卯木(0) 辰土(2) 巳火(1) 午火(1) 未土(2) 申金(3) 酉金(3) 戌土(2) 亥水(4)
+var DZ_WUXING = [4,2,0,0,2,1,1,2,3,3,2,4];
+
+// 地支藏干 [本气, 中气, 余气]
+var DZ_CANGGAN = [
+  [9],       // 子: 癸
+  [5,9,7],   // 丑: 己癸辛
+  [0,2,4],   // 寅: 甲丙戊
+  [1],       // 卯: 乙
+  [4,1,9],   // 辰: 戊乙癸
+  [2,6,4],   // 巳: 丙庚戊
+  [3,5],     // 午: 丁己
+  [5,3,1],   // 未: 己丁乙
+  [6,8,4],   // 申: 庚壬戊
+  [7],       // 酉: 辛
+  [4,7,3],   // 戌: 戊辛丁
+  [8,0],     // 亥: 壬甲
+];
+
+// 十二时辰
+var SHICHEN_NAME = ['子时','丑时','寅时','卯时','辰时','巳时','午时','未时','申时','酉时','戌时','亥时'];
+
+// 桃花位: 寅午戌→卯(3) 申子辰→酉(9) 巳酉丑→午(6) 亥卯未→子(0)
+function getPeachStar(dizhi) {
+  var d = ((dizhi % 12) + 12) % 12;
+  if (d===2||d===6||d===10) return 3; // 卯
+  if (d===8||d===0||d===4) return 9;  // 酉
+  if (d===5||d===9||d===1) return 6;  // 午
+  if (d===11||d===3||d===7) return 0; // 子
+  return -1;
+}
+
+// 中国夏令时期间
+var DST_PERIODS = [
+  ['1986-05-04','1986-09-14'],
+  ['1987-04-12','1987-09-13'],
+  ['1988-04-10','1988-09-11'],
+  ['1989-04-16','1989-09-17'],
+  ['1990-04-15','1990-09-16'],
+  ['1991-04-14','1991-09-15'],
+];
+
+// 节气名称
+var TERM_NAMES = ['小寒','大寒','立春','雨水','惊蛰','春分','清明','谷雨','立夏','小满','芒种','夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'];
+
+// 12个"节"的索引: 小寒(0), 立春(2), 惊蛰(4), 清明(6), 立夏(8), 芒种(10), 小暑(12), 立秋(14), 白露(16), 寒露(18), 立冬(20), 大雪(22)
+var JIE_INDICES = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22];
+
+// 节气近似日期 [月, 日]（用于初始估算）
+var TERM_APPROX = [
+  [1,6],[1,20],[2,4],[2,19],[3,6],[3,21],[4,5],[4,20],
+  [5,6],[5,21],[6,6],[6,21],[7,7],[7,23],[8,7],[8,23],
+  [9,8],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,22]
+];
+
+
+// ============================================================
+// 2. 日历与儒略日
+// ============================================================
+
+function gregorianToJDN(year, month, day) {
+  var a = Math.floor((14 - month) / 12);
+  var y = year + 4800 - a;
+  var m = month + 12 * a - 3;
+  return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+}
+
+function jdnToGregorian(jdn) {
+  var a = jdn + 32044;
+  var b = Math.floor((4 * a + 3) / 146097);
+  var c = a - Math.floor(146097 * b / 4);
+  var d = Math.floor((4 * c + 3) / 1461);
+  var e = c - Math.floor(1461 * d / 4);
+  var m = Math.floor((5 * e + 2) / 153);
+  var day = e - Math.floor((153 * m + 2) / 5) + 1;
+  var month = m + 3 - 12 * Math.floor(m / 10);
+  var year = 100 * b + d - 4800 + Math.floor(m / 10);
+  return { year: year, month: month, day: day };
+}
+
+function getDayOfYear(year, month, day) {
+  var days = [0,31,28,31,30,31,30,31,31,30,31,30,31];
+  if ((year%4===0 && year%100!==0) || year%400===0) days[2] = 29;
+  var sum = 0;
+  for (var i = 1; i < month; i++) sum += days[i];
+  return sum + day;
+}
+
+
+// ============================================================
+// 3. 节气计算（天文算法）
+// ============================================================
+
+function sunTrueLongitude(t) {
+  // t: 儒略世纪 from J2000.0
+  var L0 = 280.46646 + 36000.76983 * t + 0.0003032 * t * t;
+  var M = 357.52911 + 35999.05029 * t - 0.0001537 * t * t;
+  var Mrad = M * Math.PI / 180;
+  // 中心差（简化VSOP87）
+  var C = (1.9146 - 0.004817 * t - 0.000014 * t * t) * Math.sin(Mrad)
+        + (0.019993 - 0.000101 * t) * Math.sin(2 * Mrad)
+        + 0.000289 * Math.sin(3 * Mrad);
+  return L0 + C;
+}
+
+function calcSolarTermJD(year, termIndex) {
+  // termIndex: 0=小寒, 1=大寒, ..., 23=冬至
+  // 目标黄经: 小寒=285°, 大寒=300°, 立春=315°, ...
+  var targetLng = ((termIndex * 15 + 285) % 360 + 360) % 360;
+  
+  // 初始估计：取近似日期的当天中午JD
+  var approx = TERM_APPROX[termIndex];
+  var jd = gregorianToJDN(year, approx[0], approx[1]); // JDN = 当天中午12:00UT
+  
+  // 牛顿迭代法
+  for (var iter = 0; iter < 30; iter++) {
+    var t = (jd - 2451545.0) / 36525.0;
+    var lng = sunTrueLongitude(t);
+    lng = ((lng % 360) + 360) % 360;
+    var diff = targetLng - lng;
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    jd += diff / 360 * 365.2422;
+    if (Math.abs(diff) < 0.0001) break;
+  }
+  
+  return jd;
+}
+
+// 获取指定年份12个"节"的JD
+function getJieTerms(year) {
+  var terms = [];
+  for (var i = 0; i < JIE_INDICES.length; i++) {
+    terms[i] = calcSolarTermJD(year, JIE_INDICES[i]);
+  }
+  return terms;
+}
+
+
+// ============================================================
+// 4. 真太阳时
+// ============================================================
+
+function isInDST(year, month, day) {
+  var d = gregorianToJDN(year, month, day);
+  for (var i = 0; i < DST_PERIODS.length; i++) {
+    var s = DST_PERIODS[i][0].split('-').map(Number);
+    var e = DST_PERIODS[i][1].split('-').map(Number);
+    if (d >= gregorianToJDN(s[0], s[1], s[2]) && d <= gregorianToJDN(e[0], e[1], e[2])) return true;
+  }
+  return false;
+}
+
+function equationOfTime(dayOfYear) {
+  // 简化均时差公式，精度约30秒
+  var B = 2 * Math.PI * (dayOfYear - 81) / 364;
+  return 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B); // 分钟
+}
+
+function getTrueSolarTime(year, month, day, hour, minute, longitude) {
+  // Step1: 夏令时修正
+  var bjHour = hour, bjMinute = minute;
+  if (isInDST(year, month, day)) {
+    bjHour -= 1;
+    if (bjHour < 0) bjHour += 24;
+  }
+  
+  // Step2: 经度修正 → 地方平时
+  var totalMin = bjHour * 60 + bjMinute + (longitude - 120) * 4;
+  
+  // Step3: 均时差修正 → 真太阳时
+  var doy = getDayOfYear(year, month, day);
+  totalMin += equationOfTime(doy);
+  
+  // 处理跨日
+  var dayOffset = 0;
+  while (totalMin < 0) { totalMin += 1440; dayOffset--; }
+  while (totalMin >= 1440) { totalMin -= 1440; dayOffset++; }
+  
+  var trueHour = Math.floor(totalMin / 60);
+  var trueMinute = Math.round(totalMin % 60);
+  if (trueMinute === 60) { trueMinute = 0; trueHour++; }
+  if (trueHour === 24) { trueHour = 0; dayOffset++; }
+  
+  return {
+    hour: trueHour,
+    minute: trueMinute,
+    dayOffset: dayOffset,
+    wasDST: isInDST(year, month, day)
+  };
+}
+
+
+// ============================================================
+// 5. 八字排盘核心（经万年历校验）
+// ============================================================
+
+// 日柱: (JDN + 49) % 60
+// 已校验: 2000-01-01=戊午日, 1960-01-01=戊子日, 2024-01-01=甲子日
+function getDayPillarIndex(jdn) {
+  return ((jdn + 49) % 60 + 60) % 60;
+}
+
+// 年柱: 天干=(baziYear-4)%10, 地支=(baziYear-4)%12
+function getYearPillar(baziYear) {
+  var tg = ((baziYear - 4) % 10 + 10) % 10;
+  var dz = ((baziYear - 4) % 12 + 12) % 12;
+  return { tiangan: tg, dizhi: dz };
+}
+
+// 五虎遁: 年干决定寅月天干
+// 甲己年→丙, 乙庚→戊, 丙辛→庚, 丁壬→壬, 戊癸→甲
+function getYinMonthTG(yearTG) {
+  return [2, 4, 6, 8, 0][yearTG % 5];
+}
+
+// 从寅月计算月干
+function buildMonthPillar(baziYear, monthIndexFromYin) {
+  // monthIndexFromYin: 0=寅月, 1=卯月, ..., 10=子月, 11=丑月
+  var monthDZ = (monthIndexFromYin + 2) % 12; // 寅=2, 卯=3, ..., 丑=1
+  var yearTG = ((baziYear - 4) % 10 + 10) % 10;
+  var yinTG = getYinMonthTG(yearTG);
+  var monthTG = (yinTG + monthIndexFromYin) % 10;
+  return { tiangan: monthTG, dizhi: monthDZ };
+}
+
+// 确定八字年份（以立春为界，基于JD比较）
+function getBaziYearFromJD(birthJD) {
+  // birthJD 是出生时刻的儒略日（连续值）
+  var g = jdnToGregorian(Math.floor(birthJD));
+  var year = g.year;
+  
+  var lichunThis = calcSolarTermJD(year, 2); // 立春当年
+  if (birthJD < lichunThis) {
+    return year - 1; // 立春前，属上一年
+  }
+  return year;
+}
+
+// 确定月柱（基于JD比较）
+function getMonthPillarFromJD(baziYear, birthJD) {
+  var jieThisYear = getJieTerms(baziYear);
+  var jieNextYear = getJieTerms(baziYear + 1);
+  
+  // 一个八字年的月建:
+  // 寅月: 立春(baziYear) → 惊蛰(baziYear)     [jieThisYear[1] to jieThisYear[2]]
+  // 卯月: 惊蛰 → 清明                           [jieThisYear[2] to jieThisYear[3]]
+  // ...
+  // 子月: 大雪(baziYear) → 小寒(baziYear+1)    [jieThisYear[11] to jieNextYear[0]]
+  // 丑月: 小寒(baziYear+1) → 立春(baziYear+1)  [jieNextYear[0] to jieNextYear[1]]
+  
+  // 先检查丑月（下一个日历年的小寒之后）
+  if (birthJD >= jieNextYear[0]) {
+    return buildMonthPillar(baziYear, 11); // 丑月
+  }
+  
+  // 从后往前检查
+  for (var i = 11; i >= 1; i--) {
+    if (birthJD >= jieThisYear[i]) {
+      // jieThisYear[i] 对应的月建:
+      // jieThisYear[1]=立春 → 寅月(indexFromYin=0)
+      // jieThisYear[2]=惊蛰 → 卯月(indexFromYin=1)
+      // ...
+      // jieThisYear[11]=大雪 → 子月(indexFromYin=10)
+      return buildMonthPillar(baziYear, i - 1);
+    }
+  }
+  
+  // 理论上不应到达这里（birthJD应在立春之后）
+  // 如果到达，说明在立春之前，可能是丑月
+  var jiePrevYear = getJieTerms(baziYear - 1);
+  if (birthJD >= jiePrevYear[0]) {
+    return buildMonthPillar(baziYear - 1, 11); // 上一个八字年的丑月
+  }
+  
+  return buildMonthPillar(baziYear - 1, 10); // 上一个八字年的子月
+}
+
+// 时柱: 五鼠遁
+function getHourPillar(dayTG, trueHour) {
+  var shichenIndex;
+  if (trueHour === 23 || trueHour === 0) shichenIndex = 0; // 子时
+  else if (trueHour >= 1 && trueHour < 3) shichenIndex = 1;
+  else if (trueHour >= 3 && trueHour < 5) shichenIndex = 2;
+  else if (trueHour >= 5 && trueHour < 7) shichenIndex = 3;
+  else if (trueHour >= 7 && trueHour < 9) shichenIndex = 4;
+  else if (trueHour >= 9 && trueHour < 11) shichenIndex = 5;
+  else if (trueHour >= 11 && trueHour < 13) shichenIndex = 6;
+  else if (trueHour >= 13 && trueHour < 15) shichenIndex = 7;
+  else if (trueHour >= 15 && trueHour < 17) shichenIndex = 8;
+  else if (trueHour >= 17 && trueHour < 19) shichenIndex = 9;
+  else if (trueHour >= 19 && trueHour < 21) shichenIndex = 10;
+  else shichenIndex = 11;
+  
+  // 五鼠遁: 甲己日→子时甲, 乙庚→丙, 丙辛→戊, 丁壬→庚, 戊癸→壬
+  var ziTG = [0, 2, 4, 6, 8][dayTG % 5];
+  var hourTG = (ziTG + shichenIndex) % 10;
+  
+  return { tiangan: hourTG, dizhi: shichenIndex };
+}
+
+// 完整八字排盘
+function calculateBazi(year, month, day, hour, minute, longitude, unknownTime) {
+  var result = {
+    inputDate: { year: year, month: month, day: day, hour: hour, minute: minute },
+    unknownTime: unknownTime,
+    solarTime: null,
+    nightZiShi: false,
+    year: null, month: null, day: null, hour: null
+  };
+  
+  // Step1: 真太阳时修正
+  var trueHour = hour, trueMinute = minute;
+  var dayOffset = 0;
+  if (!unknownTime && hour !== null && hour !== undefined && !isNaN(hour)) {
+    var st = getTrueSolarTime(year, month, day, hour, minute || 0, longitude);
+    trueHour = st.hour;
+    trueMinute = st.minute;
+    dayOffset = st.dayOffset;
+    result.solarTime = st;
+  }
+  
+  // Step2: 计算出生时刻的连续JD（用于年柱、月柱判断）
+  // JD约定: JDN代表当天中午12:00 UT, 所以 JD = JDN - 0.5 + hour/24
+  var birthJDN = gregorianToJDN(year, month, day);
+  var birthJD;
+  if (!unknownTime && trueHour !== null) {
+    birthJD = birthJDN - 0.5 + (trueHour + (trueMinute || 0) / 60) / 24;
+  } else {
+    birthJD = birthJDN; // 未知时辰默认取中午
+  }
+  birthJD += dayOffset;
+  
+  // Step3: 夜子时处理
+  result.nightZiShi = false;
+  if (!unknownTime && trueHour >= 23) {
+    result.nightZiShi = true;
+  }
+  
+  // Step4: 日柱JDN
+  var dayJDN = birthJDN + dayOffset;
+  if (result.nightZiShi) dayJDN += 1;
+  
+  var dayIdx = getDayPillarIndex(dayJDN);
+  result.day = { tiangan: dayIdx % 10, dizhi: dayIdx % 12 };
+  
+  // Step5: 年柱（立春为界，用实际出生JD比较）
+  // 注意: 夜子时只影响日柱和时柱，年月柱以实际出生时刻为准
+  var baziYear = getBaziYearFromJD(birthJD);
+  result.year = getYearPillar(baziYear);
+  
+  // Step6: 月柱（节为界，用实际出生JD比较）
+  result.month = getMonthPillarFromJD(baziYear, birthJD);
+  
+  // Step7: 时柱
+  if (!unknownTime) {
+    // 夜子时时柱的日干应使用调整后的日柱天干
+    result.hour = getHourPillar(result.day.tiangan, trueHour);
+  }
+  
+  return result;
+}
+
+
+// ============================================================
+// 6. 十神
+// ============================================================
+
+function getShiShen(dayTG, targetTG) {
+  var dayWX = TG_WUXING[dayTG];
+  var targetWX = TG_WUXING[targetTG];
+  var sameYY = (dayTG % 2) === (targetTG % 2);
+  
+  if (dayWX === targetWX) return sameYY ? '比肩' : '劫财';
+  if ((dayWX + 1) % 5 === targetWX) return sameYY ? '食神' : '伤官';
+  if ((dayWX + 2) % 5 === targetWX) return sameYY ? '偏财' : '正财';
+  if ((dayWX + 3) % 5 === targetWX) return sameYY ? '七杀' : '正官';
+  if ((dayWX + 4) % 5 === targetWX) return sameYY ? '偏印' : '正印';
+  return '';
+}
+
+// 判断日主旺弱（简版：以月令为主）
+function isDayMasterStrong(bazi) {
+  var dayTG = bazi.day.tiangan;
+  var dayWX = TG_WUXING[dayTG];
+  var monthDZ = bazi.month.dizhi;
+  var monthWX = DZ_WUXING[monthDZ];
+  
+  // 月令是否生扶日主（同五行 或 生我）
+  var monthSupports = (monthWX === dayWX) || ((monthWX + 4) % 5 === dayWX);
+  
+  // 月令藏干是否有比劫或印星
+  var canggan = DZ_CANGGAN[monthDZ];
+  var hasSupport = false;
+  for (var i = 0; i < canggan.length; i++) {
+    var cgWX = TG_WUXING[canggan[i]];
+    if (cgWX === dayWX || (cgWX + 4) % 5 === dayWX) hasSupport = true;
+  }
+  
+  return monthSupports || hasSupport;
+}
+
+
+// ============================================================
+// 7. 运势分析
+// ============================================================
+
+function analyzeDailyFortune(bazi, queryJDN) {
+  var dayIdx = getDayPillarIndex(queryJDN);
+  var dayTG = dayIdx % 10;
+  var dayDZ = dayIdx % 12;
+  var riZhuTG = bazi.day.tiangan;
+  var riZhuWX = TG_WUXING[riZhuTG];
+  var strong = isDayMasterStrong(bazi);
+  
+  // === 财运分析 ===
+  var financeScore = 50;
+  var financeFactors = [];
+  var dayShiShen = getShiShen(riZhuTG, dayTG);
+  
+  // 1. 日主旺弱 (±15)
+  if (strong) {
+    financeScore += 15;
+    financeFactors.push('日主身旺，有力担财');
+  } else {
+    financeScore -= 10;
+    financeFactors.push('日主偏弱，财多身弱需防');
+  }
+  
+  // 2. 当日天干十神 (±20)
+  var ssFinanceMap = {
+    '正财': [20, '正财透出，利于稳定收入'],
+    '偏财': [18, '偏财透出，利于意外之财'],
+    '食神': [12, '食神生财，财源顺畅'],
+    '伤官': [8, '伤官生财，需主动争取'],
+    '比肩': [-8, '比肩夺财，防破财'],
+    '劫财': [-12, '劫财当令，谨防破耗'],
+    '七杀': [-5, '七杀克身，财运有阻'],
+    '正官': [3, '正官护财，守成为主'],
+    '偏印': [-5, '偏印夺食，财路受阻'],
+    '正印': [0, '正印当值，稳中求财']
+  };
+  if (ssFinanceMap[dayShiShen]) {
+    financeScore += ssFinanceMap[dayShiShen][0];
+    financeFactors.push(ssFinanceMap[dayShiShen][1]);
+  }
+  
+  // 3. 当日地支藏干财星 (+10)
+  var canggan = DZ_CANGGAN[dayDZ];
+  var hasFinanceInDZ = false;
+  for (var i = 0; i < canggan.length; i++) {
+    var ss = getShiShen(riZhuTG, canggan[i]);
+    if (ss === '正财' || ss === '偏财') { hasFinanceInDZ = true; break; }
+  }
+  if (hasFinanceInDZ) {
+    financeScore += 10;
+    financeFactors.push('地支藏财，暗中聚财');
+  }
+  
+  // 4. 月令对财星影响 (+10)
+  var caiWX = (riZhuWX + 2) % 5;
+  var monthWX = DZ_WUXING[bazi.month.dizhi];
+  if (monthWX === caiWX) {
+    financeScore += 10;
+    financeFactors.push('月令旺财，财运亨通');
+  } else if ((monthWX + 4) % 5 === caiWX) {
+    financeScore += 5;
+    financeFactors.push('月令生财，财运渐旺');
+  }
+  
+  // 5. 地支合财 (+8)
+  if (hasFinanceCombination(dayDZ, bazi, riZhuTG)) {
+    financeScore += 8;
+    financeFactors.push('地支合财，贵人助财');
+  }
+  
+  financeScore = Math.max(0, Math.min(100, financeScore));
+  
+  // === 桃花运分析 ===
+  var romanceScore = 40;
+  var romanceFactors = [];
+  var peachType = 'none';
+  
+  var peachFromYear = getPeachStar(bazi.year.dizhi);
+  var peachFromDay = getPeachStar(bazi.day.dizhi);
+  
+  // 1. 流日地支桃花 (25)
+  if (dayDZ === peachFromYear || dayDZ === peachFromDay) {
+    romanceScore += 25;
+    romanceFactors.push('桃花星临日，异性缘旺盛');
+    peachType = 'good';
+    var cg2 = DZ_CANGGAN[dayDZ];
+    for (var i = 0; i < cg2.length; i++) {
+      var ss = getShiShen(riZhuTG, cg2[i]);
+      if (ss === '正财' || ss === '正官') {
+        peachType = 'good';
+        romanceScore += 5;
+        romanceFactors.push('正缘桃花，遇良人');
+        break;
+      } else if (ss === '偏财' || ss === '七杀') {
+        peachType = 'bad';
+        romanceScore -= 5;
+        romanceFactors.push('偏桃花/烂桃花，需谨慎');
+        break;
+      }
+    }
+  }
+  
+  // 2. 当日天干十神与桃花 (15)
+  if (dayShiShen === '正财' || dayShiShen === '正官') {
+    romanceScore += 15;
+    if (peachType === 'none') { romanceFactors.push('正缘星透出，感情运佳'); peachType = 'good'; }
+  } else if (dayShiShen === '偏财' || dayShiShen === '七杀') {
+    romanceScore += 8;
+    romanceFactors.push('偏缘星现，注意甄别');
+    if (peachType === 'none') peachType = 'bad';
+  } else if (dayShiShen === '食神') {
+    romanceScore += 8;
+    romanceFactors.push('食神吐秀，魅力加分');
+  } else if (dayShiShen === '伤官') {
+    romanceScore += 5;
+    romanceFactors.push('伤官生魅，但易生口舌');
+  }
+  
+  // 3. 月支桃花 (10)
+  if (bazi.month.dizhi === peachFromYear || bazi.month.dizhi === peachFromDay) {
+    romanceScore += 10;
+    romanceFactors.push('月令桃花，本月异性缘旺');
+  }
+  
+  // 4. 日主旺弱 (5)
+  if (strong) {
+    romanceScore += 5;
+    romanceFactors.push('身旺能担桃花');
+  } else {
+    romanceScore -= 3;
+    romanceFactors.push('身弱桃花来扰，需自持');
+  }
+  
+  // 5. 八字中子午卯酉多寡 (4~8)
+  var peachBranches = [0, 3, 6, 9];
+  var peachCount = 0;
+  if (peachBranches.indexOf(bazi.year.dizhi) >= 0) peachCount++;
+  if (peachBranches.indexOf(bazi.month.dizhi) >= 0) peachCount++;
+  if (peachBranches.indexOf(bazi.day.dizhi) >= 0) peachCount++;
+  if (bazi.hour && peachBranches.indexOf(bazi.hour.dizhi) >= 0) peachCount++;
+  if (peachCount >= 3) { romanceScore += 8; romanceFactors.push('八字桃花旺盛，魅力四射'); }
+  else if (peachCount >= 2) { romanceScore += 4; }
+  
+  romanceScore = Math.max(0, Math.min(100, romanceScore));
+  if (romanceFactors.length === 0) romanceFactors.push('今日桃花平淡，宜静不宜动');
+  
+  return {
+    finance: { score: financeScore, factors: financeFactors, shiShen: dayShiShen },
+    romance: { score: romanceScore, factors: romanceFactors, peachType: peachType },
+    dayGanZhi: TIANGAN[dayTG] + DIZHI[dayDZ]
+  };
+}
+
+function hasFinanceCombination(dayDZ, bazi, riZhuTG) {
+  var liuHe = {0:1, 1:0, 2:11, 11:2, 3:10, 10:3, 4:9, 9:4, 5:8, 8:5, 6:7, 7:6};
+  var heTarget = liuHe[dayDZ];
+  if (heTarget !== undefined) {
+    var allDZ = [bazi.year.dizhi, bazi.month.dizhi, bazi.day.dizhi];
+    if (bazi.hour) allDZ.push(bazi.hour.dizhi);
+    for (var i = 0; i < allDZ.length; i++) {
+      if (allDZ[i] === heTarget) {
+        var cg = DZ_CANGGAN[heTarget];
+        for (var j = 0; j < cg.length; j++) {
+          var ss = getShiShen(riZhuTG, cg[j]);
+          if (ss === '正财' || ss === '偏财') return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+
+// ============================================================
+// 8. 解读文字库
+// ============================================================
+
+function getFortuneLevel(score) {
+  if (score >= 80) return { level: '大吉', color: 'text-red-500', bg: 'bg-red-500' };
+  if (score >= 60) return { level: '吉', color: 'text-red-300', bg: 'bg-red-300' };
+  if (score >= 40) return { level: '平', color: 'text-slate-300', bg: 'bg-slate-500' };
+  if (score >= 20) return { level: '小凶', color: 'text-green-300', bg: 'bg-green-300' };
+  return { level: '凶', color: 'text-green-500', bg: 'bg-green-500' };
+}
+
+function getFinanceAdvice(score, shiShen) {
+  var advices = {
+    '大吉': '今日财运极佳，适合签约、投资、谈价。正财偏财皆有喜，把握时机果断出手。',
+    '吉': '财运不错，适合处理财务事务。稳健操作可获利，忌贪大求全。',
+    '平': '财运平平，按部就班即可。不宜大额支出或高风险投资，守成为上。',
+    '小凶': '财运欠佳，注意破财风险。避免借贷和冲动消费，低调行事。',
+    '凶': '今日财运低迷，谨防破财。不宜任何投资和支出，静待转机。'
+  };
+  var level = getFortuneLevel(score).level;
+  var base = advices[level] || advices['平'];
+  var extra = '';
+  if (shiShen === '正财') extra = '【正财提示】适合固定收入、加薪谈判、正常经营。';
+  else if (shiShen === '偏财') extra = '【偏财提示】适合副业、兼职、意外收入，但需见好就收。';
+  else if (shiShen === '比肩' || shiShen === '劫财') extra = '【破财警示】防被人借钱、投资亏损、合伙纠纷。';
+  return base + extra;
+}
+
+function getRomanceAdvice(score, peachType) {
+  var advices = {
+    '大吉': '今日桃花运旺盛，魅力爆棚！单身者容易遇到心仪对象，有伴者感情升温。',
+    '吉': '桃花运不错，社交场合容易有好感互动。适合约会、表白、增进感情。',
+    '平': '桃花运平淡，按正常节奏生活即可。不宜强求，顺其自然。',
+    '小凶': '桃花运偏低，可能遇到烂桃花。保持距离感，勿轻信甜言蜜语。',
+    '凶': '今日感情运势低迷，易生误会和口角。避免争吵，独处为佳。'
+  };
+  var level = getFortuneLevel(score).level;
+  var base = advices[level] || advices['平'];
+  var extra = '';
+  if (peachType === 'good') extra = '🌸 正缘桃花，适合认真交往。';
+  else if (peachType === 'bad') extra = '⚠️ 偏桃花/烂桃花，注意辨别，勿深陷。';
+  return base + extra;
+}
+
+function getStarsHTML(score) {
+  var full = Math.round(score / 20);
+  var html = '';
+  for (var i = 0; i < 5; i++) html += i < full ? '★' : '☆';
+  return html;
+}
+
+
+// ============================================================
+// 9. UI 渲染
+// ============================================================
+
+var currentBazi = null;
+
+function renderBaziChart(bazi) {
+  var chart = document.getElementById('baziChart');
+  var pillars = [
+    { label: '年柱', data: bazi.year },
+    { label: '月柱', data: bazi.month },
+    { label: '日柱', data: bazi.day },
+    { label: '时柱', data: bazi.hour }
+  ];
+  
+  var html = '';
+  for (var i = 0; i < pillars.length; i++) {
+    var p = pillars[i];
+    if (!p.data) {
+      html += '<div class="pillar-card rounded-lg p-2 text-center">';
+      html += '<div class="text-xs text-slate-400 mb-1">' + p.label + '</div>';
+      html += '<div class="pillar-tiangan text-slate-600">？</div>';
+      html += '<div class="pillar-dizhi text-slate-600">？</div>';
+      html += '<div class="text-xs text-slate-500 mt-1">未知</div>';
+      html += '</div>';
+      continue;
+    }
+    
+    var tg = p.data.tiangan;
+    var dz = p.data.dizhi;
+    var tgWx = TG_WUXING[tg];
+    var dzWx = DZ_WUXING[dz];
+    
+    html += '<div class="pillar-card rounded-lg p-2 text-center">';
+    html += '<div class="text-xs text-slate-400 mb-1">' + p.label + '</div>';
+    html += '<div class="pillar-tiangan ' + WUXING_COLOR[tgWx] + '">' + TIANGAN[tg] + '</div>';
+    html += '<div class="pillar-dizhi ' + WUXING_COLOR[dzWx] + '">' + DIZHI[dz] + '</div>';
+    if (i === 2) {
+      html += '<div class="text-xs text-amber-400 mt-1">日主</div>';
+    } else {
+      var ss = getShiShen(bazi.day.tiangan, tg);
+      html += '<div class="text-xs text-slate-400 mt-1">' + ss + '</div>';
+    }
+    html += '</div>';
+  }
+  chart.innerHTML = html;
+  
+  document.getElementById('nightZiNotice').classList.toggle('hidden', !bazi.nightZiShi);
+  
+  var stNotice = document.getElementById('solarTimeNotice');
+  if (bazi.solarTime) {
+    var st = bazi.solarTime;
+    var msg = '真太阳时: ' + String(st.hour).padStart(2,'0') + ':' + String(st.minute).padStart(2,'0');
+    if (st.wasDST) msg += '（已修正夏令时）';
+    stNotice.textContent = msg;
+    stNotice.classList.remove('hidden');
+  } else {
+    stNotice.classList.add('hidden');
+  }
+  
+  renderShiShenTable(bazi);
+}
+
+function renderShiShenTable(bazi) {
+  var container = document.getElementById('shishenTable');
+  var dayTG = bazi.day.tiangan;
+  
+  var allTG = [];
+  if (bazi.year) allTG.push({ pos: '年干', tg: bazi.year.tiangan });
+  if (bazi.month) allTG.push({ pos: '月干', tg: bazi.month.tiangan });
+  if (bazi.hour) allTG.push({ pos: '时干', tg: bazi.hour.tiangan });
+  
+  var allDZ = [];
+  if (bazi.year) allDZ.push({ pos: '年支', dz: bazi.year.dizhi });
+  if (bazi.month) allDZ.push({ pos: '月支', dz: bazi.month.dizhi });
+  allDZ.push({ pos: '日支', dz: bazi.day.dizhi });
+  if (bazi.hour) allDZ.push({ pos: '时支', dz: bazi.hour.dizhi });
+  
+  var html = '<div class="text-xs text-slate-400 mt-2 mb-1">十神关系（日主: ' + TIANGAN[dayTG] + '）</div>';
+  html += '<div class="grid grid-cols-2 gap-1 text-xs">';
+  
+  for (var i = 0; i < allTG.length; i++) {
+    var ss = getShiShen(dayTG, allTG[i].tg);
+    html += '<div class="bg-slate-700/50 rounded px-2 py-1">';
+    html += '<span class="text-slate-400">' + allTG[i].pos + '</span> ';
+    html += '<span class="' + WUXING_COLOR[TG_WUXING[allTG[i].tg]] + '">' + TIANGAN[allTG[i].tg] + '</span> ';
+    html += '<span class="text-amber-300">' + ss + '</span>';
+    html += '</div>';
+  }
+  
+  for (var i = 0; i < allDZ.length; i++) {
+    var cg = DZ_CANGGAN[allDZ[i].dz];
+    var ssList = [];
+    for (var j = 0; j < cg.length; j++) ssList.push(getShiShen(dayTG, cg[j]));
+    html += '<div class="bg-slate-700/50 rounded px-2 py-1">';
+    html += '<span class="text-slate-400">' + allDZ[i].pos + '</span> ';
+    html += '<span class="' + WUXING_COLOR[DZ_WUXING[allDZ[i].dz]] + '">' + DIZHI[allDZ[i].dz] + '</span> ';
+    html += '<span class="text-amber-300">' + ssList.join('/') + '</span>';
+    html += '</div>';
+  }
+  
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function renderFortune(bazi, queryDate) {
+  var queryJDN = gregorianToJDN(queryDate.year, queryDate.month, queryDate.day);
+  var fortune = analyzeDailyFortune(bazi, queryJDN);
+  
+  var fLevel = getFortuneLevel(fortune.finance.score);
+  document.getElementById('financeScore').innerHTML = '<span class="' + fLevel.color + '">' + fortune.finance.score + '分</span> <span class="text-lg ' + fLevel.color + '">' + fLevel.level + '</span>';
+  document.getElementById('financeStars').innerHTML = '<span class="text-amber-400 text-lg">' + getStarsHTML(fortune.finance.score) + '</span>';
+  document.getElementById('financeBar').style.width = fortune.finance.score + '%';
+  document.getElementById('financeText').textContent = getFinanceAdvice(fortune.finance.score, fortune.finance.shiShen);
+  document.getElementById('financeDetail').innerHTML = fortune.finance.factors.map(function(f){ return '• ' + f; }).join('<br>');
+  
+  var rLevel = getFortuneLevel(fortune.romance.score);
+  document.getElementById('romanceScore').innerHTML = '<span class="' + rLevel.color + '">' + fortune.romance.score + '分</span> <span class="text-lg ' + rLevel.color + '">' + rLevel.level + '</span>';
+  document.getElementById('romanceStars').innerHTML = '<span class="text-rose-400 text-lg">' + getStarsHTML(fortune.romance.score) + '</span>';
+  document.getElementById('romanceBar').style.width = fortune.romance.score + '%';
+  document.getElementById('romanceText').textContent = getRomanceAdvice(fortune.romance.score, fortune.romance.peachType);
+  document.getElementById('romanceDetail').innerHTML = fortune.romance.factors.map(function(f){ return '• ' + f; }).join('<br>');
+  
+  renderHeatmap(bazi, queryJDN);
+}
+
+function renderHeatmap(bazi, baseJDN) {
+  var container = document.getElementById('heatmap');
+  var html = '';
+  var today = new Date();
+  var todayJDN = gregorianToJDN(today.getFullYear(), today.getMonth()+1, today.getDate());
+  var startJDN = todayJDN;
+  
+  for (var i = 0; i < 30; i++) {
+    var jdn = startJDN + i;
+    var fortune = analyzeDailyFortune(bazi, jdn);
+    var combined = (fortune.finance.score + fortune.romance.score) / 2;
+    var g = jdnToGregorian(jdn);
+    
+    var bgClass;
+    if (combined >= 75) bgClass = 'bg-red-500/80 text-white';
+    else if (combined >= 55) bgClass = 'bg-red-300/60 text-white';
+    else if (combined >= 40) bgClass = 'bg-slate-600/60 text-slate-200';
+    else if (combined >= 25) bgClass = 'bg-green-300/50 text-slate-800';
+    else bgClass = 'bg-green-500/60 text-white';
+    
+    var isActive = jdn === baseJDN ? ' active' : '';
+    var isToday = jdn === todayJDN;
+    
+    html += '<div class="heat-cell ' + bgClass + isActive + '" data-jdn="' + jdn + '" data-date="' + g.year + '-' + String(g.month).padStart(2,'0') + '-' + String(g.day).padStart(2,'0') + '">';
+    html += '<div>' + g.day + '</div>';
+    if (isToday) html += '<div class="text-xs opacity-60">今</div>';
+    html += '</div>';
+  }
+  
+  container.innerHTML = html;
+  
+  container.querySelectorAll('.heat-cell').forEach(function(cell) {
+    cell.addEventListener('click', function() {
+      var dateStr = this.getAttribute('data-date');
+      document.getElementById('queryDate').value = dateStr;
+      var parts = dateStr.split('-').map(Number);
+      renderFortune(currentBazi, { year: parts[0], month: parts[1], day: parts[2] });
+    });
+  });
+}
+
+
+// ============================================================
+// 10. 事件处理与初始化
+// ============================================================
+
+document.getElementById('unknownTime').addEventListener('change', function() {
+  var disabled = this.checked;
+  document.getElementById('birthHour').disabled = disabled;
+  document.getElementById('birthMinute').disabled = disabled;
+  if (disabled) {
+    document.getElementById('birthHour').value = '';
+    document.getElementById('birthMinute').value = '';
+  }
+});
+
+document.getElementById('calcBtn').addEventListener('click', function() {
+  var year = parseInt(document.getElementById('birthYear').value);
+  var month = parseInt(document.getElementById('birthMonth').value);
+  var day = parseInt(document.getElementById('birthDay').value);
+  var hour = parseInt(document.getElementById('birthHour').value);
+  var minute = parseInt(document.getElementById('birthMinute').value);
+  var unknownTime = document.getElementById('unknownTime').checked;
+  var longitude = parseFloat(document.getElementById('birthRegion').value);
+  
+  if (!year || !month || !day) { alert('请填写完整的出生日期'); return; }
+  if (year < 1960 || year > 2030) { alert('年份范围: 1960-2030'); return; }
+  if (!unknownTime && (isNaN(hour) || hour < 0 || hour > 23)) { alert('请填写正确的出生时间（0-23时）'); return; }
+  if (!unknownTime && isNaN(minute)) minute = 0;
+  if (!unknownTime && (minute < 0 || minute > 59)) minute = 0;
+  
+  if (unknownTime) { hour = null; minute = null; }
+  
+  currentBazi = calculateBazi(year, month, day, hour, minute, longitude, unknownTime);
+  
+  document.getElementById('resultArea').classList.remove('hidden');
+  renderBaziChart(currentBazi);
+  
+  var today = new Date();
+  var todayStr = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+  document.getElementById('queryDate').value = todayStr;
+  renderFortune(currentBazi, { year: today.getFullYear(), month: today.getMonth()+1, day: today.getDate() });
+  
+  document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+  saveBazi(year, month, day, hour, minute, unknownTime, longitude);
+});
+
+document.getElementById('queryDate').addEventListener('change', function() {
+  if (!currentBazi) return;
+  var parts = this.value.split('-').map(Number);
+  if (parts.length === 3) {
+    renderFortune(currentBazi, { year: parts[0], month: parts[1], day: parts[2] });
+  }
+});
+
+function saveBazi(year, month, day, hour, minute, unknownTime, longitude) {
+  try {
+    localStorage.setItem('bazi_input', JSON.stringify({
+      year: year, month: month, day: day,
+      hour: hour, minute: minute,
+      unknownTime: unknownTime, longitude: longitude
+    }));
+  } catch(e) {}
+}
+
+function loadBazi() {
+  try {
+    var data = localStorage.getItem('bazi_input');
+    if (!data) return;
+    var obj = JSON.parse(data);
+    if (obj.year) document.getElementById('birthYear').value = obj.year;
+    if (obj.month) document.getElementById('birthMonth').value = obj.month;
+    if (obj.day) document.getElementById('birthDay').value = obj.day;
+    if (obj.hour !== null && obj.hour !== undefined && !obj.unknownTime) {
+      document.getElementById('birthHour').value = obj.hour;
+      document.getElementById('birthMinute').value = obj.minute || 0;
+    }
+    if (obj.unknownTime) {
+      document.getElementById('unknownTime').checked = true;
+      document.getElementById('birthHour').disabled = true;
+      document.getElementById('birthMinute').disabled = true;
+    }
+    if (obj.longitude) {
+      var sel = document.getElementById('birthRegion');
+      for (var i = 0; i < sel.options.length; i++) {
+        if (parseFloat(sel.options[i].value) === obj.longitude) { sel.selectedIndex = i; break; }
+      }
+    }
+  } catch(e) {}
+}
+
+loadBazi();
+
+// ============================================================
+// 11. 万年历校验测试
+// ============================================================
+
+function verifyBazi() {
+  console.log('===== 八字排盘万年历校验 =====\n');
+  
+  // 日柱校验
+  var dayTests = [
+    { y:2000, m:1, d:1, expect:'戊午', src:'查字典' },
+    { y:1960, m:1, d:1, expect:'戊子', src:'查字典' },
+    { y:2024, m:1, d:1, expect:'甲子', src:'查字典' },
+    { y:1984, m:2, d:4, expect:'戊申', src:'待验证' },
+  ];
+  
+  console.log('【日柱校验】');
+  for (var i = 0; i < dayTests.length; i++) {
+    var t = dayTests[i];
+    var jdn = gregorianToJDN(t.y, t.m, t.d);
+    var idx = getDayPillarIndex(jdn);
+    var actual = TIANGAN[idx%10] + DIZHI[idx%12];
+    var pass = actual === t.expect;
+    console.log((pass ? '✅' : '❌') + ' ' + t.y + '-' + t.m + '-' + t.d + ' 期望:' + t.expect + ' 实际:' + actual + ' (' + t.src + ')');
+  }
+  
+  // 年柱+月柱校验
+  console.log('\n【年柱+月柱校验】');
+  var ymTests = [
+    { y:2000, m:1, d:1, expectYear:'己卯', expectMonth:'丙子', src:'查字典: 己卯年丙子月戊午日' },
+    { y:1960, m:1, d:1, expectYear:'己亥', expectMonth:'丙子', src:'查字典: 己亥年丙子月戊子日' },
+    { y:2024, m:1, d:1, expectYear:'癸卯', expectMonth:'甲子', src:'查字典: 癸卯年甲子月甲子日' },
+  ];
+  
+  for (var i = 0; i < ymTests.length; i++) {
+    var t = ymTests[i];
+    var bazi = calculateBazi(t.y, t.m, t.d, 12, 0, 121.5, false);
+    var actualYear = TIANGAN[bazi.year.tiangan] + DIZHI[bazi.year.dizhi];
+    var actualMonth = TIANGAN[bazi.month.tiangan] + DIZHI[bazi.month.dizhi];
+    var yPass = actualYear === t.expectYear;
+    var mPass = actualMonth === t.expectMonth;
+    console.log((yPass && mPass ? '✅' : '❌') + ' ' + t.y + '-' + t.m + '-' + t.d + 
+      ' 年:' + actualYear + (yPass?'':'❌ 期望'+t.expectYear) + 
+      ' 月:' + actualMonth + (mPass?'':'❌ 期望'+t.expectMonth) + 
+      ' (' + t.src + ')');
+  }
+  
+  // 节气校验
+  console.log('\n【节气校验】');
+  var stTests = [
+    { y:2024, term:2, expectMonth:2, expectDay:4, name:'立春' },
+    { y:2000, term:2, expectMonth:2, expectDay:4, name:'立春' },
+    { y:2024, term:0, expectMonth:1, expectDay:6, name:'小寒' },
+  ];
+  
+  for (var i = 0; i < stTests.length; i++) {
+    var t = stTests[i];
+    var jd = calcSolarTermJD(t.y, t.term);
+    var g = jdnToGregorian(Math.floor(jd));
+    var hour = Math.floor((jd - Math.floor(jd)) * 24);
+    var pass = g.month === t.expectMonth && g.day === t.expectDay;
+    console.log((pass ? '✅' : '❌') + ' ' + t.y + '年' + t.name + ': ' + g.month + '月' + g.day + '日' + hour + '时 (期望' + t.expectMonth + '月' + t.expectDay + '日)');
+  }
+  
+  // 真太阳时校验
+  console.log('\n【真太阳时校验】');
+  var st1 = getTrueSolarTime(2024, 6, 15, 12, 0, 121.5);
+  console.log('上海 2024-06-15 12:00BJT → 真太阳时: ' + String(st1.hour).padStart(2,'0') + ':' + String(st1.minute).padStart(2,'0') + ' (期望约12:04)');
+  var st2 = getTrueSolarTime(2024, 6, 15, 12, 0, 87.6);
+  console.log('新疆 2024-06-15 12:00BJT → 真太阳时: ' + String(st2.hour).padStart(2,'0') + ':' + String(st2.minute).padStart(2,'0') + ' (期望约09:40)');
+  var st3 = getTrueSolarTime(1986, 7, 15, 12, 0, 116.4);
+  console.log('北京 1986-07-15 12:00BJT(夏令时) → 真太阳时: ' + String(st3.hour).padStart(2,'0') + ':' + String(st3.minute).padStart(2,'0') + ' (已扣1小时夏令时)');
+  
+  // 夜子时校验
+  console.log('\n【夜子时校验】');
+  var bazi1 = calculateBazi(2000, 1, 1, 23, 30, 121.5, false);
+  console.log('2000-01-01 23:30(夜子时) → 日柱:' + TIANGAN[bazi1.day.tiangan] + DIZHI[bazi1.day.dizhi] + ' 时柱:' + (bazi1.hour ? TIANGAN[bazi1.hour.tiangan] + DIZHI[bazi1.hour.dizhi] : '?') + ' nightZiShi=' + bazi1.nightZiShi);
+  // 1月2日的日柱: JDN=2451546, idx=(2451546+49)%60=2451595%60=55
+  // idx=55: 天干=5=己, 地支=7=未 → 己未日? 让我算算
+  // 2451546%60 = 2451546/60=40859.1, 40859*60=2451540, 2451546-2451540=6
+  // (6+49)%60 = 55
+  // 55%10=5=己, 55%12=7=未 → 己未日
+  console.log('期望: 日柱=己未(次日), 时柱=甲子(己日→五鼠遁甲子)');
+}
+
+console.log('八字运势 App 已加载。控制台输入 verifyBazi() 运行校验。');
+
+</script>
+</body>
+</html>
